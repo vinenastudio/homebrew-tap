@@ -1,6 +1,6 @@
 cask "agent-caffeine" do
-  version "1.2.11,41"
-  sha256 "a2207ec4f474130448d5e826ab84ccc883d2d2ae72545676d9c76f170ef3d957"
+  version "1.2.12,42"
+  sha256 "51effe3a079f9064b5191170abd55f944fc40613d546c6b3f3796504ddf57373"
 
   url "https://caffeinagent.com/mac/agent-caffeine-#{version.csv.first}-#{version.csv.second}.dmg"
   name "Agent Caffeine"
