@@ -1,6 +1,6 @@
 cask "snug" do
-  version "0.1.16,19"
-  sha256 "e65c0e9e43506dc5403a66f846acd0f2cbe8ed49900f018ae7a76100e8318d3d"
+  version "0.1.17,20"
+  sha256 "1c8012c17d1bdfa71b292e0f79b5ddef124b40d814a4d5d0ef83c4fa7155e742"
 
   url "https://snug.so/mac/snug-#{version.csv.first}-#{version.csv.second}.dmg"
   name "Snug"
