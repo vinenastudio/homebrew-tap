@@ -72,12 +72,12 @@ case "${VERSION_ARG}" in
     BUILD=$(printf '%s' "${NAME}" | sed -nE "s/^${TOKEN}-${VERSION}-([0-9]+)\.dmg$/\1/p")
     ;;
 esac
-if ! printf '%s' "${VERSION}" | grep -qE '^[0-9]+(\.[0-9]+){1,2}$'
+if ! grep -qE '^[0-9]+(\.[0-9]+){1,2}$' <<<"${VERSION}"
 then
   echo "error: '${VERSION}' is not a version like 1.2.3" >&2
   exit 1
 fi
-if ! printf '%s' "${BUILD}" | grep -qE '^[0-9]+$'
+if ! grep -qE '^[0-9]+$' <<<"${BUILD}"
 then
   echo "error: no build number. give the version as ${VERSION},<build>." >&2
   exit 1
@@ -88,11 +88,12 @@ WORK=$(mktemp -d)
 LINK=""
 TRUSTED=""
 DONE=0
-cleanup() {
+cleanup()
+{
   rm -rf "${WORK}"
   if [[ -n "${TRUSTED}" ]]; then brew untrust --cask "${TRUSTED}" >/dev/null || true; fi
   if [[ -n "${LINK}" ]] && [[ -L "${LINK}" ]]; then rm -f "${LINK}"; fi
-  if [[ "${DONE}" = 0 ]]; then git checkout -q -- "${CASK}" 2>/dev/null || true; fi
+  if [[ "${DONE}" == 0 ]]; then git checkout -q -- "${CASK}" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
@@ -128,16 +129,16 @@ fi
 # line tool agent-caffeine. 1.0.0 and 1.0.1 are agent caffeine.app without the
 # tool, so the first bump that reaches 1.0.2 renames the app stanza and adds
 # the binary stanza.
-if [[ "${TOKEN}" = "agent-caffeine" ]] && grep -q '^  app "agent caffeine\.app"$' "${CASK}"
+if [[ "${TOKEN}" == "agent-caffeine" ]] && grep -q '^  app "agent caffeine\.app"$' "${CASK}"
 then
   OLDEST=$(printf '%s\n%s\n' "1.0.2" "${VERSION}" | sort -V | head -1)
-  if [[ "${OLDEST}" = "1.0.2" ]]
+  if [[ "${OLDEST}" == "1.0.2" ]]
   then
     echo "==> rename the app stanza and add the binary stanza"
     sed -i '' -E 's|^  app "agent caffeine\.app"$|  app "Agent Caffeine.app"\
   binary "#{appdir}/Agent Caffeine.app/Contents/MacOS/agent-caffeine"|' "${CASK}"
     if ! grep -qF '  app "Agent Caffeine.app"' "${CASK}" ||
-       ! grep -qF '  binary "#{appdir}/Agent Caffeine.app/Contents/MacOS/agent-caffeine"' "${CASK}"
+      ! grep -qF '  binary "#{appdir}/Agent Caffeine.app/Contents/MacOS/agent-caffeine"' "${CASK}"
     then
       echo "error: could not set the app and binary stanzas in ${CASK}" >&2
       exit 1
@@ -177,7 +178,8 @@ echo "==> brew audit"
 # Homebrew 7 loads casks from a non-official tap only when they are trusted.
 # Trust the check cask for the audit and untrust it after, because trust.json
 # stays on the runner. A cask that was trusted before stays trusted.
-if ! brew trust --json=v1 | grep -qF "\"${CHECK_TAP}/${TOKEN}\""
+TRUST_LIST=$(brew trust --json=v1)
+if ! grep -qF "\"${CHECK_TAP}/${TOKEN}\"" <<<"${TRUST_LIST}"
 then
   brew trust --cask "${CHECK_TAP}/${TOKEN}" >/dev/null
   TRUSTED="${CHECK_TAP}/${TOKEN}"
@@ -198,7 +200,7 @@ DONE=1
 COMMIT=$(git log -1 --format='%h %s')
 echo "==> committed: ${COMMIT}"
 
-if [[ "${PUSH}" = 1 ]]
+if [[ "${PUSH}" == 1 ]]
 then
   echo "==> push"
   git push origin HEAD
